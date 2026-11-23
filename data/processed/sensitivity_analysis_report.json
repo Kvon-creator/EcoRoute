@@ -1,0 +1,90 @@
+{
+  "seed": 365,
+  "training_rows_per_scenario": 8000,
+  "holdout_rows_per_scenario": 2000,
+  "model_fits": 9,
+  "model": "TransformedTargetRegressor(HistGradientBoostingRegressor), log target",
+  "training_input_seed_and_split_reused_for_all_scenarios": true,
+  "pair_file": "data/processed/simulation_evaluation_pairs.csv",
+  "pair_file_sha256": "a9e7f931af1951e17ea575322f8e3499e3780161a5c201d3c7bb7d987aa9b95f",
+  "graph_file": "data/processed/fairview_gis_only.graphml",
+  "trip_count": 20,
+  "scenario_count": 9,
+  "scenarios": [
+    {
+      "scenario_id": "mass_low",
+      "factor": "mass",
+      "level": "low",
+      "mass_kg": 2400.0,
+      "speed_scale": 1.0,
+      "drivetrain_efficiency": 0.25
+    },
+    {
+      "scenario_id": "mass_nominal",
+      "factor": "mass",
+      "level": "nominal",
+      "mass_kg": 3000.0,
+      "speed_scale": 1.0,
+      "drivetrain_efficiency": 0.25
+    },
+    {
+      "scenario_id": "mass_high",
+      "factor": "mass",
+      "level": "high",
+      "mass_kg": 3600.0,
+      "speed_scale": 1.0,
+      "drivetrain_efficiency": 0.25
+    },
+    {
+      "scenario_id": "speed_low",
+      "factor": "speed",
+      "level": "low",
+      "mass_kg": 3000.0,
+      "speed_scale": 0.9,
+      "drivetrain_efficiency": 0.25
+    },
+    {
+      "scenario_id": "speed_nominal",
+      "factor": "speed",
+      "level": "nominal",
+      "mass_kg": 3000.0,
+      "speed_scale": 1.0,
+      "drivetrain_efficiency": 0.25
+    },
+    {
+      "scenario_id": "speed_high",
+      "factor": "speed",
+      "level": "high",
+      "mass_kg": 3000.0,
+      "speed_scale": 1.1,
+      "drivetrain_efficiency": 0.25
+    },
+    {
+      "scenario_id": "efficiency_low",
+      "factor": "efficiency",
+      "level": "low",
+      "mass_kg": 3000.0,
+      "speed_scale": 1.0,
+      "drivetrain_efficiency": 0.2
+    },
+    {
+      "scenario_id": "efficiency_nominal",
+      "factor": "efficiency",
+      "level": "nominal",
+      "mass_kg": 3000.0,
+      "speed_scale": 1.0,
+      "drivetrain_efficiency": 0.25
+    },
+    {
+      "scenario_id": "efficiency_high",
+      "factor": "efficiency",
+      "level": "high",
+      "mass_kg": 3000.0,
+      "speed_scale": 1.0,
+      "drivetrain_efficiency": 0.3
+    }
+  ],
+  "summary_csv": "data/processed/sensitivity_analysis_summary.csv",
+  "trip_csv": "data/processed/sensitivity_analysis_trips.csv",
+  "interpretation": "All values are outcomes of the stated simulator and exploratory assumptions, not measured vehicle fuel use or real-world savings."
+}

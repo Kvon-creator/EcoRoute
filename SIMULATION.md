@@ -47,6 +47,87 @@ L/km = max(F, 0)*1000/(efficiency*fuel_energy_J_per_L) + idle_L_per_hour/speed_k
 segment_L = predicted_L_per_km * length_m/1000
 ```
 
+### CP3 sensitivity scenarios
+
+The following low/nominal/high values are exploratory perturbations around the
+current simulation settings, not sourced specifications or confidence intervals
+for a real van. No specific vehicle has been selected. The ranges are intended
+to show how route results respond to changes in assumptions:
+
+| Assumption | Low | Nominal | High | Scenario rule |
+| --- | ---: | ---: | ---: | --- |
+| Vehicle mass | 2,400 kg | 3,000 kg | 3,600 kg | 20% below/above nominal |
+| Assumed road-class speed | 0.9x | 1.0x | 1.1x | Scale each existing road-class speed, then clamp to 15-90 km/h |
+| Effective fuel-to-wheel efficiency | 0.20 | 0.25 | 0.30 | 20% below/above nominal |
+
+Efficiency refers to the aggregate conversion factor used by this simplified
+fuel formula (`drivetrain_efficiency`), not a measured standalone drivetrain
+specification. Speeds remain assumed values, not observed traffic or vehicle
+speeds. The same 20 trips in
+`data/processed/simulation_evaluation_pairs.csv` will be used in every scenario.
+For each scenario, simulator labels and the trained model must use matching
+assumptions; the model must be retrained when those assumptions change. Report
+these as sensitivity tests, not predictions of real-world operating ranges.
+
+Run the reproducible analysis from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_sensitivity_analysis
+```
+
+The script verifies the fixed evaluation CSV checksum, reads the clean
+`fairview_gis_only.graphml`, and retrains the same seeded HGB surrogate for each
+of nine one-factor-at-a-time scenarios. It uses identical synthetic training
+and holdout feature splits across scenarios. It writes:
+
+- `data/processed/sensitivity_analysis_summary.csv`: one row per scenario,
+  including holdout and Fairview-edge prediction error, model/simulator route
+  agreement, route changes relative to nominal, estimated savings, and
+  simulator-cost regret on the model-selected route.
+- `data/processed/sensitivity_analysis_trips.csv`: one row per trip and
+  scenario, including exact route fingerprints and per-trip fuel/distance
+  metrics.
+- `data/processed/sensitivity_analysis_report.json`: seed, model, input
+  checksum, scenario definitions, and output references.
+
+Executed result on the checked-in graph and fixed 20 trips: the model selected
+the same fuel-minimizing route as the direct simulator for all 20 trips in all
+nine scenarios. In every scenario, two of 20 simulator fuel routes differed
+from the shortest-distance route, and no simulator fuel-route fingerprint
+changed relative to that factor's nominal scenario. Mean simulator-estimated
+savings across all 20 trips ranged from 1.299% to 1.529% for the mass scenarios,
+1.418% to 1.432% for the speed scenarios, and 1.364% to 1.504% for the
+efficiency scenarios. The nominal mean was 1.431%. The model's mean regret
+under direct simulator costs was zero in each tested scenario. These results
+describe only this fixed sample, model, graph, and illustrative simulator; they
+do not establish real-world fuel savings or validate the simulator's physical
+assumptions.
+
+### The two nominal trips that chose different routes
+
+For the nominal 3,000 kg, 1.0x-speed, 0.25-efficiency scenario, these are the
+only two of the 20 trips where the direct simulator's lowest-fuel route differs
+from the shortest-distance route:
+
+| Trip | Shortest route: distance / simulated fuel | Fuel route: distance / simulated fuel | Estimated uphill gain: shortest -> fuel route | Fuel saved |
+| --- | --- | --- | ---: | ---: |
+| `6596571591 -> 4067941648` | 6.700 km / 0.595 L | 6.955 km / 0.507 L | 81.1 m -> 48.4 m | 0.087 L (14.66%) |
+| `169518388 -> 169713313` | 7.645 km / 1.122 L | 8.400 km / 0.965 L | 198.8 m -> 138.5 m | 0.157 L (13.95%) |
+
+The first fuel route is about 3.8% longer, but its estimated uphill gain is
+about 32.7 m less. Its length-weighted assumed speed is slightly higher
+(39.4 versus 37.8 km/h), so the estimated saving is not explained by a lower
+speed assumption. The second fuel route is about 9.9% longer and has about
+60.3 m less estimated uphill gain; its length-weighted assumed speed is
+effectively unchanged (39.7 km/h on both routes).
+
+These are simulator-derived explanations, not measured elevation profiles or
+vehicle fuel readings. Uphill gain is approximated by summing positive
+edge-grade times edge length; endpoint-average grades and the simplified
+steady-speed fuel formula limit how literally to interpret these values. The
+trained model selected the same edge-exact fuel route as the direct simulator
+for both trips in every tested sensitivity scenario.
+
 Downhill excess energy is dissipated; no regeneration or fuel cutoff is modeled. Speeds are assumed by OSM road class, not measured or extracted speed limits: motorway 80, trunk 70, primary 60, secondary 50, tertiary 40, unclassified 35, residential 30, service 20, living street 15 km/h; links and unknown classes 30. Multiple classifications take the minimum. No traffic, acceleration, stopping, engine power limits, payload variation, weather, or full elevation profiles are represented. A constant assumed speed on a steep hill may be physically infeasible.
 
 Road-load concepts are supported by the [FASTSim vehicle modeling documentation](https://natlabrockies.github.io/fastsim/modeling-vehicles/). This implementation is a separate simplified teaching model; FASTSim is not installed, executed, or used to supply labels or parameters.
@@ -57,4 +138,4 @@ Seed 365 generates 8,000 training and 2,000 separate held-out uniform speed/grad
 
 Executed results: held-out MAE 0.001051 L/km; RMSE 0.001658 L/km; constant-training-mean baseline RMSE 0.296120 L/km. Graph-edge agreement with the simulator: MAE 0.001224 L/km. Runtime versions: scikit-learn 1.9.1, NumPy 2.5.4, Joblib 1.6.0. Use compatible versions when loading the saved estimator; regenerate it when changing environments.
 
-Twenty distinct-endpoint node pairs are sampled independently of fuel outcome with seed 366. All 20 succeed; 18 select identical routes and two differ. Arithmetic mean predicted savings across all pairs is 1.4090%. These are internal simulated comparisons, not measured savings, evidence of local vehicle accuracy, or an achieved 5-15% real-world target. No positive-savings filtering is applied. The CSV retains every pair. The model and simulator share assumptions, so their agreement cannot validate those assumptions. Team review and any required instructor approval of the simulation scope remain separate from creating these artifacts.
+Twenty distinct-endpoint node pairs are sampled independently of fuel outcome with seed 366. All 20 succeed; 18 select identical routes and two differ. Arithmetic mean predicted savings across all pairs is 1.4090%. These are internal simulated comparisons, not measured savings, evidence of local vehicle accuracy, or an achieved 5-15% real-world target. No positive-savings filtering is applied. The CSV retains every pair. The model and simulator share assumptions, so their agreement cannot validate those assumptions. The instructor has approved the simulation approach for this proof of concept; that approval does not validate the simulator's physical assumptions or estimates.

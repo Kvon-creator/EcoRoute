@@ -1,0 +1,22 @@
+{
+  "profile_id": "generic-delivery-van-illustrative-v1",
+  "description": "Generic light-duty diesel delivery van; educational assumptions only.",
+  "approval_status": "provisional-unapproved",
+  "mass_kg": 3000.0,
+  "rolling_resistance_coefficient": 0.012,
+  "drag_area_m2": 3.5,
+  "engine_efficiency": 0.30,
+  "drivetrain_efficiency": 0.90,
+  "parameter_notes": {
+    "mass_kg": "Illustrative assumed operating mass, not a sourced vehicle specification.",
+    "rolling_resistance_coefficient": "Illustrative assumption; no tire/vehicle-specific coastdown data.",
+    "drag_area_m2": "Illustrative assumed CdA; no measured van coastdown data.",
+    "engine_efficiency": "Constant illustrative assumption; actual efficiency varies with speed and load.",
+    "drivetrain_efficiency": "Constant illustrative assumption; not measured for a specified vehicle."
+  },
+  "sources": {
+    "diesel_lower_heating_value": "https://afdc.energy.gov/fuels/properties",
+    "road_load_method": "https://www.ecfr.gov/current/title-40/section-1066.301",
+    "vehicle_specific_road_load_testing": "https://www.ecfr.gov/current/title-40/section-1066.310"
+  }
+}

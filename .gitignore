@@ -243,4 +243,7 @@ data/USGS/raw/USGS_13_n36w083_20171114.tif
 !/data/processed/simulation_route_evaluation.csv
 !/data/processed/simulation_report.json
 !/data/processed/route_evaluation.csv
+!/data/processed/sensitivity_analysis_summary.csv
+!/data/processed/sensitivity_analysis_trips.csv
+!/data/processed/sensitivity_analysis_report.json
 !/models/fairview-synthetic-van-hgb-v1.joblib
