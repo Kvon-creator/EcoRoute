@@ -247,3 +247,10 @@ data/USGS/raw/USGS_13_n36w083_20171114.tif
 !/data/processed/sensitivity_analysis_trips.csv
 !/data/processed/sensitivity_analysis_report.json
 !/models/fairview-synthetic-van-hgb-v1.joblib
+
+# Small CP3 evidence files, with large source downloads still excluded.
+!/data/processed/cp3/
+/data/processed/cp3/*
+!/data/processed/cp3/*.csv
+!/data/processed/cp3/*.json
+!/data/processed/cp3/*.png

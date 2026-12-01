@@ -31,6 +31,56 @@ succeeded (18 identical paths, two differing paths). Mean simulated savings
 across all 20 pairs were 1.4090%. Held-out synthetic RMSE was 0.001658 L/km,
 which measures agreement with the simulator, not measured vehicle performance.
 
+## Checkpoint 3 evaluation and easier location selection
+
+See [CP3_EVALUATION.md](CP3_EVALUATION.md) for the response to checkpoint feedback,
+model justification, 200-pair comparisons, 27 sensitivity scenarios, original
+trip profiles, limitations, and the reconciled evaluation counts.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.evaluate_cp3
+```
+
+The dashboard now supports searching road names and entering coordinates, with
+bounded connection to the nearest saved road point. Direct simulation is the
+recommended default; the original saved ML predictions remain selectable.
+The Evaluation evidence tab shows saved comparisons. Direct simulation was
+faster and avoids ML approximation error for this simple formula; no measured
+fuel-accuracy claim is made. CP2 graph/model artifacts are preserved.
+
+## Open EcoRoute in your browser
+
+From this repository in PowerShell:
+
+```powershell
+.\run_app.ps1
+```
+
+This opens `http://127.0.0.1:8501` in your default browser if the local
+Streamlit server is already running. Otherwise it starts EcoRoute and opens
+the browser automatically. Keep the terminal open while a newly started
+server is running; press Ctrl+C there to stop it.
+
+The regular `python -m streamlit run app.py` command also opens the browser
+using `.streamlit/config.toml`. An explicit `--server.headless=true` flag
+overrides automatic opening. You can always open the URL above manually.
+
+## Using the comparison screen
+
+The screen starts with numbered address entry and a map of the saved study
+area. Confirm each address match to show its A/B road-connection marker.
+Road-name and coordinate inputs remain under **Other ways to choose locations**.
+Address lookup requires internet; travel between the address and its connected
+road point is excluded from route totals.
+
+After calculating, a plain-language sentence explains simulated fuel savings
+and extra distance. **Show routes** switches between both routes and either
+one alone. **Fit both routes** restores the complete trip view after panning.
+**Map appearance** contains the street/dark background and line-opacity controls.
+Road labels stay above the lines. The results display one clear simulation
+notice; model IDs, metadata, and calculation settings are under **Model and
+calculation details**. Detailed evaluation tables are also collapsible.
+
 ## Setup and checks
 
 Use Python 3.12. From the repository root in PowerShell:
@@ -73,8 +123,8 @@ Run only the independent routing tests with:
 
 The tests use artificial graphs and costs to verify routing behavior. They do
 not measure Fairview fuel savings. The dashboard can load a prepared GraphML
-file with precomputed costs; live model inference, feature adapters and coordinate
-snapping remain unimplemented. See `PROJECT_PLAN.md` for ownership and data gaps.
+file with precomputed costs; live Joblib inference and generalized feature adapters remain unimplemented.
+Coordinate entry now connects to bounded nearest saved road nodes. See `PROJECT_PLAN.md` for ownership and data gaps.
 
 ## Downloaded fuel-data candidate
 
@@ -149,11 +199,10 @@ exist:
   validated accuracy. Do not create metadata to pass off test weights as a model.
 
 The app checks the checksum and caches loading by both artifact content hashes.
-Select existing road node IDs and calculate to see a blue shortest route, a
+Search road locations or enter coordinates and calculate to see a blue shortest route, a
 green lowest-predicted-fuel route, metrics, a table and a fuel comparison chart.
-Map tiles require internet; prepared routing computation is local. Loading a
-Joblib model and converting its predictions onto edges remains a later ML
-integration step. Nothing automatically trains or infers from VED files.
+Map tiles require internet; prepared routing computation is local. The dashboard consumes precomputed ML edge costs, or calculates the same
+simplified simulation directly. It does not load a live Joblib estimator. Nothing automatically trains or infers from VED files.
 
 ## Evaluation preparation
 
@@ -171,3 +220,15 @@ distances, predicted fuel, predicted savings, errors, and artifact provenance.
 Missing graph/metadata stops the command without generating benchmark results.
 Optimizing and evaluating with the same model does not establish measured
 real-world savings.
+
+## Visual planner
+
+The planner uses a compact trip panel beside a large map, with colored route
+cards and an endpoint-elevation chart after calculation. Use **Try a Fairview
+demo** to see a prepared trip without an address lookup. The **Workspace**
+control opens planning, evaluation, or source-data views. Trip selections remain
+available when returning to the planner. See [UI_DESIGN_NOTES.md](UI_DESIGN_NOTES.md)
+for the Google Maps, MapQuest, and Komoot research behind these design choices.
+
+The redesigned planner uses Streamlit 1.66.1 or later for persistent widget
+state between workspaces. Install the updated requirements before running it.
